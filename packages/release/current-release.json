@@ -1,0 +1,39 @@
+{
+  "sourceRepo": "BrowserBox/BrowserBox",
+  "selectedAt": "2026-04-17T13:00:56.009Z",
+  "selectionReason": "latest public release with successful public saga",
+  "tag": "v16.2.8",
+  "version": "16.2.8",
+  "publishedAt": "2026-04-14T06:09:39Z",
+  "saga": {
+    "workflowName": "bbx Saga Test Suite (Public Release)",
+    "conclusion": "success"
+  },
+  "assets": {
+    "linuxX64": {
+      "name": "browserbox-linux-x64",
+      "url": "https://github.com/BrowserBox/BrowserBox/releases/download/v16.2.8/browserbox-linux-x64",
+      "sha256": "db0c56417fa8c6b23dc941ab168ed789240af2c01df972cfae16e34fbf5ac6e5"
+    },
+    "macosArm64": {
+      "name": "browserbox-macos-arm64",
+      "url": "https://github.com/BrowserBox/BrowserBox/releases/download/v16.2.8/browserbox-macos-arm64",
+      "sha256": "bf68126ff294927c9b3e4e600d32a299483ef0962fe8a4184ee7a123f576b5d7"
+    },
+    "windowsX64": {
+      "name": "browserbox-win-x64.exe",
+      "url": "https://github.com/BrowserBox/BrowserBox/releases/download/v16.2.8/browserbox-win-x64.exe",
+      "sha256": "db977279f27f2aab61a2635b05ae5de85a0226bb7b7f9e4ca65f7705ff8c9768"
+    },
+    "releaseManifest": {
+      "name": "release.manifest.json",
+      "url": "https://github.com/BrowserBox/BrowserBox/releases/download/v16.2.8/release.manifest.json",
+      "sha256": "8ac69bf625381f21f2097a91bf6e2d2ae7c2b6612577ba2c647c3b027326f595"
+    },
+    "releaseManifestSig": {
+      "name": "release.manifest.json.sig",
+      "url": "https://github.com/BrowserBox/BrowserBox/releases/download/v16.2.8/release.manifest.json.sig",
+      "sha256": "2bdd44c41c17def56f3b278127d4e56b3e6d22c52c77b5d1e1b219e631c25ad7"
+    }
+  }
+}

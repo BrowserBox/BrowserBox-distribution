@@ -1,0 +1,16 @@
+<?xml version="1.0"?>
+<package xmlns="http://schemas.microsoft.com/packaging/2015/06/nuspec.xsd">
+  <metadata>
+    <id>browserbox</id>
+    <version>16.2.8</version>
+    <title>BrowserBox</title>
+    <authors>BrowserBox</authors>
+    <owners>BrowserBox</owners>
+    <requireLicenseAcceptance>true</requireLicenseAcceptance>
+    <projectUrl>https://github.com/BrowserBox/BrowserBox</projectUrl>
+    <licenseUrl>https://github.com/BrowserBox/BrowserBox/blob/main/LICENSE.md</licenseUrl>
+    <description>Install the standalone BrowserBox Windows binary from the public BrowserBox release channel.</description>
+    <summary>BrowserBox standalone binary package scaffold.</summary>
+    <tags>browserbox bbx remote-browser browser dosaygo</tags>
+  </metadata>
+</package>

@@ -1,0 +1,10 @@
+{
+  "name": "browserbox-distribution",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "sync": "node ./scripts/sync-release.mjs",
+    "build:linux": "bash ./scripts/build-linux-packages.sh"
+  }
+}
+

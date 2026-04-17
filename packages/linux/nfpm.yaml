@@ -1,0 +1,27 @@
+name: browserbox
+arch: amd64
+platform: linux
+version: ${VERSION}
+release: 1
+section: utils
+priority: optional
+maintainer: BrowserBox <support@browserbox.io>
+vendor: BrowserBox
+homepage: https://github.com/BrowserBox/BrowserBox
+license: Proprietary
+description: |
+  BrowserBox standalone Linux binary package.
+
+contents:
+  - src: ./dist/linux/browserbox
+    dst: /usr/bin/browserbox
+    file_info:
+      mode: 0755
+  - src: ./README.md
+    dst: /usr/share/doc/browserbox/README.md
+  - src: ./packages/release/current-release.json
+    dst: /usr/share/doc/browserbox/current-release.json
+
+scripts:
+  postinstall: ./packages/linux/scripts/postinstall.sh
+

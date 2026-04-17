@@ -1,0 +1,40 @@
+name: Build Linux Packages
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - "packages/release/current-release.json"
+      - "packages/linux/**"
+      - "scripts/build-linux-packages.sh"
+      - "README.md"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Install jq
+        run: sudo apt-get update && sudo apt-get install -y jq
+
+      - name: Setup nfpm
+        uses: crazy-max/ghaction-setup-nfpm@v3
+        with:
+          version: 2.41.3
+
+      - name: Build packages
+        run: bash ./scripts/build-linux-packages.sh
+
+      - name: Upload package artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: browserbox-linux-packages
+          path: dist/packages/*
+
