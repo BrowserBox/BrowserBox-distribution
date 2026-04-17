@@ -61,3 +61,9 @@ The initial scaffold is seeded from the latest public BrowserBox release that al
 - `v16.2.8`
 
 See [packages/release/current-release.json](./packages/release/current-release.json).
+
+## Next Steps
+
+- Production path: [docs/production-readiness.md](./docs/production-readiness.md)
+- Automation notes: [docs/automation.md](./docs/automation.md)
+- Package manager behavior: [docs/package-manager-notes.md](./docs/package-manager-notes.md)
