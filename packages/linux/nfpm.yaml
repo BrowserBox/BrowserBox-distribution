@@ -14,9 +14,21 @@ description: |
 
 contents:
   - src: ./dist/linux/browserbox
+    dst: /usr/lib/browserbox/browserbox
+    file_info:
+      mode: 0755
+  - src: ./packages/linux/bin/browserbox
     dst: /usr/bin/browserbox
     file_info:
       mode: 0755
+  - src: ./dist/linux/release.manifest.json
+    dst: /usr/share/dosaygo/bbpro/release.manifest.json
+    file_info:
+      mode: 0644
+  - src: ./dist/linux/release.manifest.json.sig
+    dst: /usr/share/dosaygo/bbpro/release.manifest.json.sig
+    file_info:
+      mode: 0644
   - src: ./README.md
     dst: /usr/share/doc/browserbox/README.md
   - src: ./packages/release/current-release.json
@@ -24,4 +36,3 @@ contents:
 
 scripts:
   postinstall: ./packages/linux/scripts/postinstall.sh
-

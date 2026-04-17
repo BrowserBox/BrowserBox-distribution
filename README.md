@@ -31,15 +31,26 @@ That means:
 - manual `workflow_dispatch` can pin a specific tag when needed
 - `repository_dispatch` is supported for future precise upstream-to-downstream handoff
 
-## Full Install Policy
+## Integrity And Full Install Policy
 
-`browserbox --full-install <hostname> <email>` is the real machine-setup path. This repo does not force every package manager transaction to become an interactive privileged install step.
+BrowserBox binaries require `release.manifest.json` and `release.manifest.json.sig` at runtime for release-artifact integrity verification.
+
+This repo therefore treats release-manifest distribution as part of every package surface, not as optional metadata.
+
+Current approach by surface:
+
+- `deb` / `rpm`: ship the binary plus manifest files inside the package and install a wrapper that sets `BBX_RELEASE_MANIFEST_PATH`
+- Nix: ship the binary plus manifest files inside the derivation and wrap `browserbox` with `BBX_RELEASE_MANIFEST_PATH`
+- Homebrew: install the binary, then fetch and verify the release manifest into `~/.config/dosaygo/bbpro/`
+- Chocolatey: install the binary, then fetch and verify the release manifest into `%ProgramData%\dosaygo\bbpro\` or the user config fallback
+
+`browserbox --full-install <hostname> <email>` remains the real machine-setup path. This repo still does not force every package manager transaction to become an interactive privileged setup run.
 
 Instead:
 
 - `deb` / `rpm` post-install scripts invoke `--full-install` only when `BROWSERBOX_HOSTNAME` and `BROWSERBOX_EMAIL` are provided
 - Chocolatey invokes `--full-install` only when `/Hostname:` and `/Email:` package parameters are provided
-- Homebrew and Nix install the binary and print the next-step command
+- Homebrew and Nix install the binary and manifest path, then print the explicit next-step command
 
 That split is deliberate. Package managers want noninteractive, idempotent transactions. BrowserBox machine setup wants explicit operator intent.
 
@@ -50,4 +61,3 @@ The initial scaffold is seeded from the latest public BrowserBox release that al
 - `v16.2.8`
 
 See [packages/release/current-release.json](./packages/release/current-release.json).
-

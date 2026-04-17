@@ -109,7 +109,9 @@ function renderCurrentRelease(metadata) {
   return `${JSON.stringify(metadata, null, 2)}\n`;
 }
 
-function renderHomebrew(version, macAsset) {
+function renderHomebrew(version, macAsset, metadataAssets) {
+  const manifestUrl = `https://github.com/BrowserBox/BrowserBox/releases/download/v${version}/release.manifest.json`;
+  const manifestSigUrl = `https://github.com/BrowserBox/BrowserBox/releases/download/v${version}/release.manifest.json.sig`;
   return `cask "browserbox" do
   version "${version}"
   sha256 "${macAsset.sha256}"
@@ -124,7 +126,41 @@ function renderHomebrew(version, macAsset) {
 
   binary "browserbox-macos-arm64", target: "browserbox"
 
+  postflight do
+    manifest_dir = File.join(Dir.home, ".config", "dosaygo", "bbpro")
+    manifest_path = File.join(manifest_dir, "release.manifest.json")
+    sig_path = File.join(manifest_dir, "release.manifest.json.sig")
+
+    system_command "/bin/mkdir", args: ["-p", manifest_dir]
+    system_command "/usr/bin/curl",
+                   args: [
+                     "-fsSL",
+                     "${manifestUrl}",
+                     "-o",
+                     manifest_path,
+                   ]
+    system_command "/usr/bin/curl",
+                   args: [
+                     "-fsSL",
+                     "${manifestSigUrl}",
+                     "-o",
+                     sig_path,
+                   ]
+
+    manifest_sha = system_command("/usr/bin/shasum", args: ["-a", "256", manifest_path]).stdout.split.first
+    raise CaskError, "BrowserBox release manifest checksum mismatch" unless manifest_sha == "${metadataAssets.releaseManifest.sha256}"
+
+    sig_sha = system_command("/usr/bin/shasum", args: ["-a", "256", sig_path]).stdout.split.first
+    raise CaskError, "BrowserBox release manifest signature checksum mismatch" unless sig_sha == "${metadataAssets.releaseManifestSig.sha256}"
+
+    system_command "/bin/chmod", args: ["0644", manifest_path, sig_path]
+  end
+
   caveats <<~EOS
+    Release manifest installed to:
+
+      ~/.config/dosaygo/bbpro/release.manifest.json
+
     Complete machine setup with:
 
       browserbox --full-install <hostname> <email>
@@ -157,7 +193,7 @@ function renderChocolateyNuspec(version) {
 `;
 }
 
-function renderChocolateyInstall(tag, windowsAsset) {
+function renderChocolateyInstall(tag, windowsAsset, metadataAssets) {
   return `$ErrorActionPreference = 'Stop'
 
 $packageName = 'browserbox'
@@ -167,6 +203,22 @@ $packageParameters = Get-PackageParameters
 $hostname = $packageParameters['Hostname']
 $email = $packageParameters['Email']
 $requireFullInstall = $env:BROWSERBOX_REQUIRE_FULL_INSTALL
+$manifestDir = Join-Path $env:ProgramData 'dosaygo\\bbpro'
+$userManifestDir = Join-Path $env:USERPROFILE '.config\\dosaygo\\bbpro'
+
+try {
+  if (-not (Test-Path $manifestDir)) {
+    New-Item -ItemType Directory -Path $manifestDir -Force -ErrorAction Stop | Out-Null
+  }
+} catch {
+  $manifestDir = $userManifestDir
+  if (-not (Test-Path $manifestDir)) {
+    New-Item -ItemType Directory -Path $manifestDir -Force | Out-Null
+  }
+}
+
+$manifestPath = Join-Path $manifestDir 'release.manifest.json'
+$manifestSigPath = Join-Path $manifestDir 'release.manifest.json.sig'
 
 $packageArgs = @{
   packageName    = $packageName
@@ -179,11 +231,31 @@ $packageArgs = @{
 
 Get-ChocolateyWebFile @packageArgs | Out-Null
 
+$manifestArgs = @{
+  PackageName  = $packageName
+  FileFullPath = $manifestPath
+  Url          = 'https://github.com/BrowserBox/BrowserBox/releases/download/${tag}/release.manifest.json'
+  Checksum     = '${metadataAssets.releaseManifest.sha256}'
+  ChecksumType = 'sha256'
+}
+
+$manifestSigArgs = @{
+  PackageName  = $packageName
+  FileFullPath = $manifestSigPath
+  Url          = 'https://github.com/BrowserBox/BrowserBox/releases/download/${tag}/release.manifest.json.sig'
+  Checksum     = '${metadataAssets.releaseManifestSig.sha256}'
+  ChecksumType = 'sha256'
+}
+
+Get-ChocolateyWebFile @manifestArgs | Out-Null
+Get-ChocolateyWebFile @manifestSigArgs | Out-Null
+
 if (-not (Test-Path $binaryPath)) {
   throw 'BrowserBox download completed without a local executable.'
 }
 
-Write-Host 'BrowserBox binary installed to Chocolatey tools path.'
+Write-Host "BrowserBox binary installed to Chocolatey tools path."
+Write-Host "BrowserBox release manifest installed to $manifestDir."
 
 if ($hostname -and $email) {
   Write-Host "Running full BrowserBox setup for $hostname ..."
@@ -201,22 +273,38 @@ if ($hostname -and $email) {
 `;
 }
 
-function renderNix(version, linuxAsset) {
+function renderNix(version, metadataAssets) {
   return `{ pkgs ? import <nixpkgs> {} }:
 
 pkgs.stdenvNoCC.mkDerivation rec {
   pname = "browserbox";
   version = "${version}";
 
-  src = pkgs.fetchurl {
+  nativeBuildInputs = [ pkgs.makeWrapper ];
+
+  binarySrc = pkgs.fetchurl {
     url = "https://github.com/BrowserBox/BrowserBox/releases/download/v\${version}/browserbox-linux-x64";
-    sha256 = "${linuxAsset.sha256}";
+    sha256 = "${metadataAssets.linuxX64.sha256}";
+  };
+
+  releaseManifestSrc = pkgs.fetchurl {
+    url = "https://github.com/BrowserBox/BrowserBox/releases/download/v\${version}/release.manifest.json";
+    sha256 = "${metadataAssets.releaseManifest.sha256}";
+  };
+
+  releaseManifestSigSrc = pkgs.fetchurl {
+    url = "https://github.com/BrowserBox/BrowserBox/releases/download/v\${version}/release.manifest.json.sig";
+    sha256 = "${metadataAssets.releaseManifestSig.sha256}";
   };
 
   dontUnpack = true;
 
   installPhase = ''
-    install -Dm755 "$src" "$out/bin/browserbox"
+    install -Dm755 "$binarySrc" "$out/libexec/browserbox/browserbox"
+    install -Dm644 "$releaseManifestSrc" "$out/share/dosaygo/bbpro/release.manifest.json"
+    install -Dm644 "$releaseManifestSigSrc" "$out/share/dosaygo/bbpro/release.manifest.json.sig"
+    makeWrapper "$out/libexec/browserbox/browserbox" "$out/bin/browserbox" \
+      --set BBX_RELEASE_MANIFEST_PATH "$out/share/dosaygo/bbpro/release.manifest.json"
   '';
 
   meta = with pkgs.lib; {
@@ -284,13 +372,12 @@ function main() {
   };
 
   writeFile("packages/release/current-release.json", renderCurrentRelease(metadata));
-  writeFile("packages/homebrew/Casks/browserbox.rb", renderHomebrew(version, metadata.assets.macosArm64));
+  writeFile("packages/homebrew/Casks/browserbox.rb", renderHomebrew(version, metadata.assets.macosArm64, metadata.assets));
   writeFile("packages/chocolatey/browserbox/browserbox.nuspec", renderChocolateyNuspec(version));
-  writeFile("packages/chocolatey/browserbox/tools/chocolateyInstall.ps1", renderChocolateyInstall(tag, metadata.assets.windowsX64));
-  writeFile("packages/nix/default.nix", renderNix(version, metadata.assets.linuxX64));
+  writeFile("packages/chocolatey/browserbox/tools/chocolateyInstall.ps1", renderChocolateyInstall(tag, metadata.assets.windowsX64, metadata.assets));
+  writeFile("packages/nix/default.nix", renderNix(version, metadata.assets));
 
   console.log(`Synced package surfaces to ${tag}.`);
 }
 
 main();
-

@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+export BBX_RELEASE_MANIFEST_PATH="/usr/share/dosaygo/bbpro/release.manifest.json"
+exec /usr/lib/browserbox/browserbox "$@"
+
