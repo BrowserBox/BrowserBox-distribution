@@ -1,5 +1,7 @@
 # BrowserBox Distribution
 
+BrowserBox is a remote browser isolation platform for security teams and organizations needing controlled web access. A 7-day evaluation costs $20 per seat with ID verification; validated organizations can apply for a free 14-day evaluation. [Choose an evaluation](https://browserbox.io/go/gh-bbx-distribution?to=evaluate).
+
 `BrowserBox/BrowserBox-distribution` is the public packaging surface for BrowserBox.
 
 It is intentionally not a second build system and not a second release authority. The only upstream binary source is `BrowserBox/BrowserBox`.
