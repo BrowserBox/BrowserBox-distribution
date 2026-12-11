@@ -1,6 +1,6 @@
 # BrowserBox Distribution
 
-**Installed from Homebrew, Chocolatey, Nix, deb, or rpm and need a key?** BrowserBox will not start without one. Commercial is $119/seat/year. To try it first: $20/seat for 7 days with any email (refunded when you buy), or $5 for 14 days with a company domain. [**Get your product key**](https://browserbox.io/go/gh-distribution-readme-key?to=truenas)
+**Installed from Homebrew, Chocolatey, Nix, deb, or rpm and need a key?** [**Get your product key**](https://browserbox.io/go/gh-distribution-readme-key?to=truenas). BrowserBox will not start without one. Commercial is $119/seat/year. To try it first: $20/seat for 7 days with any email (refunded when you buy), or $5 for 14 days with a company domain.
 
 `BrowserBox/BrowserBox-distribution` is the public packaging surface for BrowserBox.
 
