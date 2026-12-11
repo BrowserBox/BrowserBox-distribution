@@ -1,6 +1,6 @@
 # BrowserBox Distribution
 
-BrowserBox is a remote browser isolation platform for security teams and organizations needing controlled web access. Validated organizations can apply for a free 14-day evaluation, eligible company domains can pay $5 once for 14 days, and anyone with any email can take a 7-day evaluation at $20 per seat with no ID or selfie check; the fee is refunded after a commercial license payment succeeds. [Choose an evaluation](https://browserbox.io/go/gh-browserbox-distribution-readme?to=evaluate).
+**Installed from Homebrew, Chocolatey, Nix, deb, or rpm and need a key?** BrowserBox will not start without one. Commercial is $119/seat/year. To try it first: $20/seat for 7 days with any email (refunded when you buy), or $5 for 14 days with a company domain. [**Get your product key**](https://browserbox.io/go/gh-distribution-readme-key?to=truenas)
 
 `BrowserBox/BrowserBox-distribution` is the public packaging surface for BrowserBox.
 
